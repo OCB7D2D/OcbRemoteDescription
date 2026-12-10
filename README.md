@@ -36,6 +36,7 @@ Only clone or download the repo if you know what you do!
 ### Unreleased
 
 - Update compatibility for 7 Days to Die V3.4
+- Validate client requests for remote block descriptions
 
 ### Version 0.4.0
 

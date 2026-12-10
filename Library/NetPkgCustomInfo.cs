@@ -1,6 +1,11 @@
 ﻿public class NetPkgCustomInfo : NetPackage
 {
 
+    private const ulong RequestCooldown = 15;
+    private const float RequestRangeTolerance = 2f;
+    private static readonly System.Collections.Generic.Dictionary<int, ulong> LastRequests
+        = new System.Collections.Generic.Dictionary<int, ulong>();
+
     public static Vector3i LastPosition = Vector3i.zero;
     public static int LastType = BlockValue.Air.type;
     public static string LastText = string.Empty;
@@ -12,6 +17,7 @@
         LastType = BlockValue.Air.type;
         LastText = string.Empty;
         LastTick = 0;
+        LastRequests.Clear();
     }
 
     private Vector3i Position = Vector3i.zero;
@@ -71,13 +77,30 @@
         }
         else
         {
+            if (Sender == null) return;
+            int senderId = Sender.entityId;
+            ulong now = GameTimer.Instance.ticks;
+            if (LastRequests.TryGetValue(senderId, out ulong lastRequest)
+                && now >= lastRequest
+                && now - lastRequest < RequestCooldown)
+                return;
+            LastRequests[senderId] = now;
+
+            EntityPlayer player = _world.GetEntity(senderId) as EntityPlayer;
+            if (player == null) return;
+
             BlockValue block = _world.GetBlock(Position);
-            string info = "SERVER AIRROR";
-            if (block.type != BlockValue.Air.type)
-            {
-                // Invoke the original implementation to get the string
-                info = block.Block.GetCustomDescription(Position, block);
-            }
+            if (block.type == BlockValue.Air.type || block.Block == null
+                || !block.Block.Properties.GetBool("RemoteDescription"))
+                return;
+
+            float maxDistance = (float)System.Math.Sqrt(
+                block.Block.GetActivationDistanceSq()) + RequestRangeTolerance;
+            if (player.GetDistanceSq(Position.ToVector3()) > maxDistance * maxDistance)
+                return;
+
+            // Invoke the original implementation to get the string
+            string info = block.Block.GetCustomDescription(Position, block);
             // Send information to connected client
             Sender.SendPackage(NetPackageManager
                 .GetPackage<NetPkgCustomInfo>()
