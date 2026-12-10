@@ -1,4 +1,4 @@
-# OCB Remote Description Mod - 7 Days to Die (V2.1) Addon
+# OCB Remote Description Mod - 7 Days to Die (V3.4) Addon
 
 This mod is meant to be used by other mods in order to
 provide remote information when looking at blocks. On a
@@ -17,7 +17,8 @@ server doesn't answer, the last provided label is used,
 until it either goes stale or an update is received.
 
 This gives a fair balance between bandwidth usage and added
-value, as we only ask for an update about once per second.
+value, as we ask for an update about every 2.5 seconds while
+looking at the same block.
 
 See [OcbPlantGrowInfo][1] for a demo implementation.
 
@@ -33,7 +34,7 @@ Only clone or download the repo if you know what you do!
 
 ## Changelog
 
-### Unreleased
+### Version 0.6.0
 
 - Update compatibility for 7 Days to Die V3.4
 - Validate client requests for remote block descriptions
