@@ -22,8 +22,6 @@ public class OcbRemoteDescription : IModApi
     public class Block_GetCustomDescription
     {
 
-        static ulong LastAsk = 0;
-
         public static bool Prefix(
             Vector3i _blockPos,
             BlockValue _bv,
@@ -51,9 +49,9 @@ public class OcbRemoteDescription : IModApi
                     // Refresh if data is going to be out of sync soonish
                     refresh = NetPkgCustomInfo.LastTick + wait < GameTimer.Instance.ticks;
                 }
-                if (refresh && (LastAsk + wait < GameTimer.Instance.ticks))
+                if (refresh && (NetPkgCustomInfo.LastAsk + wait < GameTimer.Instance.ticks))
                 {
-                    LastAsk = GameTimer.Instance.ticks;
+                    NetPkgCustomInfo.LastAsk = GameTimer.Instance.ticks;
                     // Try to lazy load the information from the server
                     // ToDo: use a specific package type for requests!?
                     ConnectionManager.Instance.SendToServer(

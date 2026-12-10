@@ -10,6 +10,7 @@
     public static int LastType = BlockValue.Air.type;
     public static string LastText = string.Empty;
     public static ulong LastTick = 0;
+    public static ulong LastAsk = 0;
 
     public static void ResetInfo(ref ModEvents.SGameStartDoneData _data)
     {
@@ -17,6 +18,7 @@
         LastType = BlockValue.Air.type;
         LastText = string.Empty;
         LastTick = 0;
+        LastAsk = 0;
         LastRequests.Clear();
     }
 

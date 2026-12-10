@@ -37,6 +37,7 @@ Only clone or download the repo if you know what you do!
 
 - Update compatibility for 7 Days to Die V3.4
 - Validate client requests for remote block descriptions
+- Fix delayed descriptions after switching worlds
 
 ### Version 0.4.0
 
