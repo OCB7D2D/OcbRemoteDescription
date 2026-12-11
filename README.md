@@ -39,6 +39,7 @@ Only clone or download the repo if you know what you do!
 - Validate client requests for remote block descriptions
 - Fix delayed descriptions after switching worlds
 - Prevent errors when looking at invalid blocks
+- Ignore outdated responses to block description requests
 
 ### Version 0.4.0
 

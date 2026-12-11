@@ -5,12 +5,15 @@
     private const float RequestRangeTolerance = 2f;
     private static readonly System.Collections.Generic.Dictionary<int, ulong> LastRequests
         = new System.Collections.Generic.Dictionary<int, ulong>();
+    private static ulong NextRequestId = 0;
 
     public static Vector3i LastPosition = Vector3i.zero;
+    public static Vector3i LastRequestPosition = Vector3i.zero;
     public static int LastType = BlockValue.Air.type;
     public static string LastText = string.Empty;
     public static ulong LastTick = 0;
     public static ulong LastAsk = 0;
+    public static ulong LastRequestId = 0;
 
     public static void ResetInfo(ref ModEvents.SGameStartDoneData _data)
     {
@@ -19,12 +22,16 @@
         LastText = string.Empty;
         LastTick = 0;
         LastAsk = 0;
+        LastRequestId = 0;
+        LastRequestPosition = Vector3i.zero;
+        NextRequestId = 0;
         LastRequests.Clear();
     }
 
     private Vector3i Position = Vector3i.zero;
     private int BlockType = BlockValue.Air.type;
     private string Text = string.Empty;
+    private ulong RequestId = 0;
 
     // Request server to answer with custom description
     // We currently abuse the same package for both ways
@@ -35,15 +42,20 @@
         Position = position == null ? Vector3i.zero : position;
         Text = string.Empty;
         BlockType = 0;
+        if (++NextRequestId == 0) NextRequestId = 1;
+        RequestId = NextRequestId;
+        LastRequestId = RequestId;
+        LastRequestPosition = Position;
         return this;
     }
 
     // Provide custom description to the client
-    public NetPkgCustomInfo ToClient(Vector3i position, int type, string text)
+    public NetPkgCustomInfo ToClient(Vector3i position, int type, string text, ulong requestId)
     {
         Position = position == null ? Vector3i.zero : position;
         Text = text == null ? string.Empty : text;
         BlockType = type;
+        RequestId = requestId;
         return this;
     }
 
@@ -55,6 +67,7 @@
             _br.ReadInt32());
         Text = _br.ReadString();
         BlockType = _br.ReadInt32();
+        RequestId = _br.ReadUInt64();
     }
 
     public override void write(PooledBinaryWriter _bw)
@@ -65,6 +78,7 @@
         _bw.Write(Position.z);
         _bw.Write(Text);
         _bw.Write(BlockType);
+        _bw.Write(RequestId);
     }
 
     public override void ProcessPackage(World _world, GameManager _callbacks)
@@ -72,6 +86,9 @@
         if (_world == null) return;
         if (!ConnectionManager.Instance.IsServer)
         {
+            if (RequestId == 0 || RequestId != LastRequestId
+                || Position != LastRequestPosition)
+                return;
             LastTick = GameTimer.Instance.ticks;
             LastPosition = Position;
             LastText = Text;
@@ -106,7 +123,7 @@
             // Send information to connected client
             Sender.SendPackage(NetPackageManager
                 .GetPackage<NetPkgCustomInfo>()
-                    .ToClient(Position, block.type, info));
+                    .ToClient(Position, block.type, info, RequestId));
         }
     }
 }
