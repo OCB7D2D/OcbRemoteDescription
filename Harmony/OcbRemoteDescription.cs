@@ -28,6 +28,7 @@ public class OcbRemoteDescription : IModApi
             ref string __result)
         {
             if (_bv.type == BlockValue.Air.type) return true;
+            if (_bv.Block == null) return true;
             if (!_bv.Block.Properties.GetBool("RemoteDescription")) return true;
             if (!ConnectionManager.Instance.IsServer)
             {
