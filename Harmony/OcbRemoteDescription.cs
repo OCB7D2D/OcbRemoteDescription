@@ -10,7 +10,7 @@ public class OcbRemoteDescription : IModApi
 
     public void InitMod(Mod mod)
     {
-        Log.Out("OCB Harmony Patch: " + GetType().ToString());
+        Log.Out("[OcbRemoteDescription] OCB Harmony Patch: " + GetType().ToString());
         Harmony harmony = new Harmony(GetType().ToString());
         harmony.PatchAll(Assembly.GetExecutingAssembly());
         // Make sure to reset all data when a new game is started
@@ -18,8 +18,7 @@ public class OcbRemoteDescription : IModApi
     }
 
 
-    [HarmonyPatch(typeof(Block))]
-    [HarmonyPatch("GetCustomDescription")]
+    [HarmonyPatch(typeof(Block), nameof(Block.GetCustomDescription))]
     public class Block_GetCustomDescription
     {
 
