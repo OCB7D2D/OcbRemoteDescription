@@ -33,6 +33,10 @@ Only clone or download the repo if you know what you do!
 
 ## Changelog
 
+### Unreleased
+
+- Update compatibility for 7 Days to Die V3.4
+
 ### Version 0.4.0
 
 - Update for 7D2D V2.0 (b295)

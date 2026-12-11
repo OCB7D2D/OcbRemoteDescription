@@ -84,6 +84,4 @@
                     .ToClient(Position, block.type, info));
         }
     }
-
-    public override int GetLength() => 28 + Text.Length;
 }
