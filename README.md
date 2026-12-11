@@ -40,6 +40,7 @@ Only clone or download the repo if you know what you do!
 - Fix delayed descriptions after switching worlds
 - Prevent errors when looking at invalid blocks
 - Ignore outdated responses to block description requests
+- Prevent expired server request records from accumulating
 
 ### Version 0.4.0
 

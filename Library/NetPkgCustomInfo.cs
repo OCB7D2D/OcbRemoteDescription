@@ -15,6 +15,20 @@
     public static ulong LastAsk = 0;
     public static ulong LastRequestId = 0;
 
+    private static void PruneExpiredRequests(ulong now)
+    {
+        if (LastRequests.Count < 256) return;
+        var expired = new System.Collections.Generic.List<int>();
+        foreach (var request in LastRequests)
+        {
+            if (now >= request.Value
+                && now - request.Value >= RequestCooldown)
+                expired.Add(request.Key);
+        }
+        foreach (int senderId in expired)
+            LastRequests.Remove(senderId);
+    }
+
     public static void ResetInfo(ref ModEvents.SGameStartDoneData _data)
     {
         LastPosition = Vector3i.zero;
@@ -99,6 +113,7 @@
             if (Sender == null) return;
             int senderId = Sender.entityId;
             ulong now = GameTimer.Instance.ticks;
+            PruneExpiredRequests(now);
             if (LastRequests.TryGetValue(senderId, out ulong lastRequest)
                 && now >= lastRequest
                 && now - lastRequest < RequestCooldown)
